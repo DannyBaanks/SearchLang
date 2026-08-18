@@ -1,4 +1,4 @@
-# SEARCHLANG
+# SearchLang
 
 Esolang experimental donde **programa e input son ambos variables de búsqueda**:
 dado un target, un algoritmo de búsqueda (beam o exhaustive) encuentra el par
