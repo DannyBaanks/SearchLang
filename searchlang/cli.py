@@ -6,6 +6,9 @@
                     [--max-steps N] [--seed N] [--max-generations N]
                     [--method beam|exhaustive] [--random] [--force]
                     [--program PROGRAM.sl] [--input INPUT.txt] [--out PATH]
+  searchlang genetic [--target S] [--pop N] [--gens N] [--phases N]
+                     [--program-length N] [--input-length N] [--input-alphabet S]
+                     [--max-steps N] [--seed N] [--method coevolution|input|program|both]
   searchlang inspect EVIDENCE.json
   searchlang trace PROGRAM.sl INPUT.txt [--max-steps N]
   searchlang bench
@@ -24,6 +27,7 @@ from .search import (beam_search, exhaustive_search, build_evidence, verify_evid
                      beam_search_quine, exhaustive_search_quine,
                      space_sizes, SPACE_LIMIT, EXHAUSTIVE_LIMIT, git_commit,
                      DEFAULT_WEIGHTS)
+from .genetic_search import genetic_search, coevolution_search, GeneticConfig, run_genetic_bench
 
 
 def _alphabet_bytes(s):
@@ -186,6 +190,95 @@ def cmd_bench(args):
     run_bench(args.results_dir)
 
 
+def cmd_genetic(args):
+    target = args.target.encode("utf-8") if isinstance(args.target, str) else args.target
+    alphabet = list(args.input_alphabet.encode("utf-8"))
+    alpha_bytes = bytes(alphabet)
+
+    if args.method == "bench":
+        result = run_genetic_bench(
+            args.target, max_plen=args.program_length, max_ilen=args.input_length,
+            pop=args.pop, gens=args.gens, seed=args.seed)
+        print(f"\nevidence: (bench mode, no file)")
+        return
+
+    config = GeneticConfig(
+        population_size=args.pop,
+        max_generations=args.gens,
+        elite_size=max(1, args.pop // 10),
+        verbose=True,
+    )
+
+    print("SEARCHLANG GENETIC")
+    print("-" * 40)
+    print(f"target: {args.target!r}")
+    print(f"method: {args.method}")
+    print(f"population: {args.pop}  generations: {args.gens}")
+    print(f"program length: {args.program_length}  input length: {args.input_length}")
+    print(f"alphabet: {args.input_alphabet!r}")
+    print()
+
+    if args.method == "coevolution":
+        result_input, result_prog = coevolution_search(
+            target, args.program_length, args.input_length, alpha_bytes,
+            max_steps=args.max_steps, config=config, seed=args.seed,
+            phases=args.phases, generations_per_phase=args.gens // max(1, args.phases))
+        result = result_prog  # Use program result for evidence
+    else:
+        fixed_program = None
+        fixed_input = None
+        if args.method == "input" and args.program_file:
+            fixed_program = parse_program(open(args.program_file, encoding="utf-8").read())
+        elif args.method == "program" and args.input_file:
+            with open(args.input_file, "rb") as f:
+                fixed_input = f.read()
+
+        result = genetic_search(
+            target, args.method if args.method in ("input", "program", "both") else "both",
+            args.program_length, args.input_length, alpha_bytes,
+            max_steps=args.max_steps, config=config, seed=args.seed,
+            fixed_program=fixed_program, fixed_input=fixed_input)
+
+    print()
+    print(f"generations: {result.generations}")
+    print(f"candidates evaluated: {result.candidates_evaluated:,}")
+    print(f"best score: {result.best.score:.1f}" if result.best else "best score: -")
+    print(f"runtime: {result.runtime_s:.2f}s")
+    print()
+    if result.found:
+        print("FOUND")
+        print(f"program: {program_to_text(result.best.program)}")
+        print(f"input: {result.best.input_data!r}")
+        print(f"output: {result.best.output!r}")
+        print(f"steps: {result.best.steps}")
+    else:
+        print("NOT FOUND")
+        best = result.best
+        print(f"best program: {program_to_text(best.program) if best else '-'}")
+        print(f"best input: {repr(best.input_data) if best else '-'}")
+        print(f"best output: {repr(best.output) if best else '-'}")
+
+    # Save evidence
+    ev_config = {
+        "engine_version": ENGINE_VERSION,
+        "source_commit": git_commit(),
+        "target": args.target, "mode": args.method, "method": "genetic",
+        "seed": args.seed, "population": args.pop, "generations": args.gens,
+        "phases": args.phases if args.method == "coevolution" else None,
+    }
+    ev = build_evidence(result, ev_config)
+    out_path = args.out
+    if not out_path:
+        ts = time.strftime("%Y%m%d_%H%M%S")
+        out_path = os.path.join(args.results_dir, f"genetic_{args.target}_{args.method}_{ts}.json")
+    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(ev, f, indent=2, ensure_ascii=False)
+    print()
+    print(f"evidence: {out_path}")
+    print(f"evidence hash: {ev['evidence_hash']}")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="searchlang", description="SEARCHLANG esolang")
     p.add_argument("--results-dir", default="results",
@@ -228,6 +321,23 @@ def main(argv=None):
 
     sp = sub.add_parser("bench")
     sp.set_defaults(fn=cmd_bench)
+
+    sp = sub.add_parser("genetic")
+    sp.add_argument("--target", default="A")
+    sp.add_argument("--method", choices=["coevolution", "input", "program", "both", "bench"],
+                    default="coevolution")
+    sp.add_argument("--pop", type=int, default=200, help="tamaño de población")
+    sp.add_argument("--gens", type=int, default=200, help="generaciones (o por fase en coevolution)")
+    sp.add_argument("--phases", type=int, default=5, help="fases en co-evolución")
+    sp.add_argument("--program-length", type=int, default=15)
+    sp.add_argument("--input-length", type=int, default=10)
+    sp.add_argument("--input-alphabet", default="ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+    sp.add_argument("--max-steps", type=int, default=1000)
+    sp.add_argument("--seed", type=int, default=0)
+    sp.add_argument("--program-file", default=None, help="programa fijo (mode=input)")
+    sp.add_argument("--input-file", default=None, help="input fijo (mode=program)")
+    sp.add_argument("--out", default=None)
+    sp.set_defaults(fn=cmd_genetic)
 
     sp = sub.add_parser("verify")
     sp.add_argument("path")
