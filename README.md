@@ -1,15 +1,15 @@
 # SearchLang
 
-Esolang experimental donde **programa e input son ambos variables de búsqueda**:
-dado un target, un algoritmo de búsqueda (beam o exhaustive) encuentra el par
+Esolang experimental donde **programa e input son ambos variables de busqueda**:
+dado un target, un algoritmo de busqueda (beam o exhaustive) encuentra el par
 `(programa, input)` cuyo output lo produce.
 
-Incluye **SEARCHQUINELANG**: motor de búsqueda de quines (puntos fijos ejecutables)
+Incluye **SEARCHQUINELANG**: motor de busqueda de quines (puntos fijos ejecutables)
 sobre WISA-SEARCH v0.1.
 
-Diseño completo y justificación: [DESIGN.md](DESIGN.md).
+Diseno completo y justificacion: [DESIGN.md](DESIGN.md).
 
-## Instalación / uso
+## Instalacion / uso
 
 ```
 python -m searchlang.cli --help
@@ -20,22 +20,22 @@ python -m searchlang.cli trace programa.sl input.txt
 python -m searchlang.cli verify results/search_*.json
 ```
 
-Tests: `python -m pytest tests` (93 tests).
+Pruebas: `python -m pytest tests` (93 pruebas).
 
 ## ISA (9 opcodes) — WISA-SEARCH v0.1
 
 `INC`, `DEC`, `LEFT`, `RIGHT`, `ZERO`, `IN`, `OUT`, `HALT`, `JNZ n` (n=0..15).
-Memoria: 256 bytes con wrap; IN devuelve 0 en EOF; pc fuera de rango = fin
-natural; `max_steps` sin halt = cut. Encoding de búsqueda: entero 0..23 por
-posición (VOCAB=24).
+Memoria: 256 bytes con wrap; IN regresa 0 en EOF; pc fuera de rango = fin
+natural; `max_steps` sin halt = corte. Encoding de busqueda: entero 0..23 por
+posicion (VOCAB=24).
 
-### Serialización canónica de candidato (WISA-SEARCH v0.1)
+### Serializacion canonica de candidato (WISA-SEARCH v0.1)
 
 ```
 encode_candidate(program, input) = <program_len:u8><program_bytes><input_len:u8><input_bytes>
 ```
 
-### Definición formal de Quine
+### Definicion formal de Quine
 
 Un candidato `C = (program, input)` es QUINE si y solo si:
 
@@ -45,7 +45,7 @@ halted == true  AND  output == encode_candidate(program, input)
 
 ## Resultados (FASE 1-5 + QUINE Q1-Q4, 2026-08-17)
 
-| FASE | Búsqueda | target | método | found | candidatos | tiempo |
+| FASE | Busqueda | target | metodo | found | candidatos | tiempo |
 |------|----------|--------|--------|-------|-----------|--------|
 | 1 | BOTH | "A" | exhaustive | YES | 4,528 | 0.01s |
 | 1 | BOTH | "A" | beam | YES | 4,323 | 0.01s |
@@ -63,15 +63,15 @@ halted == true  AND  output == encode_candidate(program, input)
 | Q3 | QUINE | (self) | beam | NO | 7,935 | 0.06s |
 | Q4 | QUINE | (self) | beam (256) | NO | 32,039 | 0.29s |
 
-- Solución mínima "HI": `IN OUT INC OUT` + input `H` (4 pasos) — valida el
+- Solucion minima "HI": `IN OUT INC OUT` + input `H` (4 pasos) — valida el
   orden de exhaustive y el resultado del beam.
-- FASE 5: el mejor candidato produce `HELLO\x00` (le falta cortar el 6º char)
+- FASE 5: el mejor candidato produce `HELLO\x00` (le falta cortar el 6to char)
   — resultado honesto de no-found.
 - QUINE Q1-Q4: no se encontraron quines en espacios explorados; beam es
-  ~1000x más rápido que exhaustive en Q3 (7,935 vs 10,140,775 candidatos).
-- Evidencia JSON por búsqueda con hashes sha256; todas verifican
+  ~1000x mas rapido que exhaustive en Q3 (7,935 vs 10,140,775 candidatos).
+- Evidencia JSON por busqueda con hashes sha256; todas verifican
   (`searchlang verify` re-ejecuta y re-computa).
-- Determinismo: misma búsqueda → mismo `evidence_hash` (reproducible).
+- Determinismo: misma busqueda → mismo `evidence_hash` (reproducible).
 
 ## Uso QUINE
 
@@ -90,7 +90,7 @@ searchlang/
   vm.py       # VM minimalista (run, trace, parser)
   search.py   # scoring, beam, exhaustive, evidencia + hashes + quine
   cli.py      # run / search / trace / inspect / bench / verify
-  bench.py    # FASE 1-5 + QUINE Q1-Q4 + comparación Malbolge
-tests/        # 93 tests (VM, búsqueda, CLI, evidencia, quine)
+  bench.py    # FASE 1-5 + QUINE Q1-Q4 + comparacion Malbolge
+tests/        # 93 pruebas (VM, busqueda, CLI, evidencia, quine)
 results/      # evidencias generadas + batch summary con batch_hash
 ```
