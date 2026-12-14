@@ -15,13 +15,13 @@
 
 [exceptions]
 documented_local_evidence = [
-  ".repo-engine-exceptions.toml:c:\\development\\isyco",
-  "searchlang/__pycache__/__init__.cpython-312.pyc:c:\\development\\isyco",
-  "searchlang/__pycache__/bench.cpython-312.pyc:c:\\development\\isyco",
-  "searchlang/__pycache__/cli.cpython-312.pyc:c:\\development\\isyco",
-  "searchlang/__pycache__/search.cpython-312.pyc:c:\\development\\isyco",
-  "searchlang/__pycache__/vm.cpython-312.pyc:c:\\development\\isyco",
-  "tests/__pycache__/test_cli.cpython-312-pytest-8.4.2.pyc:c:\\development\\isyco",
-  "tests/__pycache__/test_quine.cpython-312-pytest-8.4.2.pyc:c:\\development\\isyco",
-  "tests/__pycache__/test_search.cpython-312-pytest-8.4.2.pyc:c:\\development\\isyco",
-  "tests/__pycache__/test_vm.cpython-312-pytest-8.4.2.pyc:c:\\development\\isyco",]
+  '.repo-engine-exceptions.toml:c:\development\isyco',
+  'searchlang/__pycache__/__init__.cpython-312.pyc:c:\development\isyco',
+  'searchlang/__pycache__/bench.cpython-312.pyc:c:\development\isyco',
+  'searchlang/__pycache__/cli.cpython-312.pyc:c:\development\isyco',
+  'searchlang/__pycache__/search.cpython-312.pyc:c:\development\isyco',
+  'searchlang/__pycache__/vm.cpython-312.pyc:c:\development\isyco',
+  'tests/__pycache__/test_cli.cpython-312-pytest-8.4.2.pyc:c:\development\isyco',
+  'tests/__pycache__/test_quine.cpython-312-pytest-8.4.2.pyc:c:\development\isyco',
+  'tests/__pycache__/test_search.cpython-312-pytest-8.4.2.pyc:c:\development\isyco',
+  'tests/__pycache__/test_vm.cpython-312-pytest-8.4.2.pyc:c:\development\isyco',]
