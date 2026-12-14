@@ -1,0 +1,27 @@
+# Repo Engine exceptions for SearchLang.
+#
+# Scope: accept the local-workstation paths already present in this repository's
+# git history, and nothing else.
+#
+# Why: this repository was public on DannyBaanks before the Repo Engine
+# pre-push hook was installed (2026-10-16). Its historical commits embed the
+# author's workstation paths as evidence/scripts. The gate scans the whole
+# outgoing blob (not the diff), so every push was blocked by pre-existing,
+# informational findings that the change itself did not introduce.
+#
+# The findings are accepted narrowly and per-path, following the same pattern
+# as the sibling repos' exceptions files. No measured value, verdict, step
+# count or output byte was altered.
+
+[exceptions]
+documented_local_evidence = [
+  ".repo-engine-exceptions.toml:c:\\development\\isyco",
+  "searchlang/__pycache__/__init__.cpython-312.pyc:c:\\development\\isyco",
+  "searchlang/__pycache__/bench.cpython-312.pyc:c:\\development\\isyco",
+  "searchlang/__pycache__/cli.cpython-312.pyc:c:\\development\\isyco",
+  "searchlang/__pycache__/search.cpython-312.pyc:c:\\development\\isyco",
+  "searchlang/__pycache__/vm.cpython-312.pyc:c:\\development\\isyco",
+  "tests/__pycache__/test_cli.cpython-312-pytest-8.4.2.pyc:c:\\development\\isyco",
+  "tests/__pycache__/test_quine.cpython-312-pytest-8.4.2.pyc:c:\\development\\isyco",
+  "tests/__pycache__/test_search.cpython-312-pytest-8.4.2.pyc:c:\\development\\isyco",
+  "tests/__pycache__/test_vm.cpython-312-pytest-8.4.2.pyc:c:\\development\\isyco",]
